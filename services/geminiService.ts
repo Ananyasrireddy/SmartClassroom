@@ -81,7 +81,6 @@ export const generateTimetable = async (data: TimetableData): Promise<TimetableR
         responseMimeType: 'application/json',
         responseSchema: responseSchema,
         temperature: 0.7,
-        thinkingConfig: { thinkingBudget: 0 },
       },
     });
 

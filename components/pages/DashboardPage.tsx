@@ -1,5 +1,5 @@
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import type { TimetableResponse, TimetableData, Classroom, Batch, Subject, Faculty } from '../../types';
 import { UserRole } from '../../types';
 import { generateTimetable } from '../../services/geminiService';
@@ -10,9 +10,21 @@ interface DashboardPageProps {
   userRole: UserRole;
 }
 
+const loadingMessages = [
+    "Initializing AI scheduling core...",
+    "Analyzing classroom and batch constraints...",
+    "Mapping subjects to faculty expertise...",
+    "Optimizing faculty availability and preferences...",
+    "Resolving potential time slot conflicts...",
+    "Assembling initial timetable drafts...",
+    "Finalizing and polishing schedule options...",
+    "Almost there! Just a few more calculations."
+];
+
 const DashboardPage: React.FC<DashboardPageProps> = ({ onGenerationComplete, userRole }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadingMessage, setLoadingMessage] = useState(loadingMessages[0]);
 
   const [classrooms, setClassrooms] = useState('CR1 (Cap: 60), CR2 (Cap: 60), Lab A (Cap: 30)');
   const [batches, setBatches] = useState('CS A (Dept: CSE; Str: 60), ECE B (Dept: ECE; Str: 55)');
@@ -20,9 +32,19 @@ const DashboardPage: React.FC<DashboardPageProps> = ({ onGenerationComplete, use
   const [faculties, setFaculties] = useState('Dr. Smith (Exp: CS, AI; Avail: Mon-Thu), Prof. Jones (Exp: ECE; Avail: All)');
   const [constraints, setConstraints] = useState('Dr. Smith is unavailable on Friday. ECE classes cannot be on Wednesday afternoons.');
   
-  // A robust parser to convert string input into structured data arrays
+  useEffect(() => {
+    if (isLoading) {
+        let messageIndex = 0;
+        const intervalId = setInterval(() => {
+            messageIndex = (messageIndex + 1) % loadingMessages.length;
+            setLoadingMessage(loadingMessages[messageIndex]);
+        }, 3000); // Change message every 3 seconds
+
+        return () => clearInterval(intervalId);
+    }
+  }, [isLoading]);
+
   const parseInputString = <T extends {}>(input: string, mapping: Record<string, string>, idPrefix: string): T[] => {
-    // Splits entries by commas, but respects commas within parentheses.
     const entries = input.match(/[^,]+\(.+?\)|[^,]+/g) || [];
     
     return entries.map((entry, index) => {
@@ -89,8 +111,8 @@ const DashboardPage: React.FC<DashboardPageProps> = ({ onGenerationComplete, use
   if (isLoading) {
     return (
         <div className="text-center p-10 bg-white rounded-lg shadow-md">
-            <LoadingSpinner message="Generating Timetable... This may take a moment." />
-            <p className="mt-2 text-gray-600">Our AI is analyzing constraints and optimizing schedules.</p>
+            <LoadingSpinner message={loadingMessage} />
+            <p className="mt-4 text-gray-600">This is a complex task that requires careful planning. Thank you for your patience.</p>
         </div>
     );
   }
@@ -114,11 +136,11 @@ const DashboardPage: React.FC<DashboardPageProps> = ({ onGenerationComplete, use
           <h2 className="text-xl font-semibold text-gray-800 border-b pb-2">Resources</h2>
           <div>
             <label className="block text-sm font-medium text-gray-700">Classrooms (e.g., CR1 (Cap: 60))</label>
-            <textarea value={classrooms} onChange={(e) => setClassrooms(e.target.value)} rows={3} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm"></textarea>
+            <textarea value={classrooms} onChange={(e) => setClassrooms(e.target.value)} rows={3} className="mt-1 block w-full rounded-md border-gray-300 bg-gray-100 text-gray-900 font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent sm:text-sm transition-colors" placeholder="e.g., CR1 (Cap: 60), Lab A (Cap: 30)"></textarea>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700">Student Batches (e.g., CS A (Dept: CSE; Str: 60))</label>
-            <textarea value={batches} onChange={(e) => setBatches(e.target.value)} rows={3} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm"></textarea>
+            <textarea value={batches} onChange={(e) => setBatches(e.target.value)} rows={3} className="mt-1 block w-full rounded-md border-gray-300 bg-gray-100 text-gray-900 font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent sm:text-sm transition-colors" placeholder="e.g., CS A (Dept: CSE; Str: 60)"></textarea>
           </div>
         </div>
 
@@ -126,11 +148,11 @@ const DashboardPage: React.FC<DashboardPageProps> = ({ onGenerationComplete, use
           <h2 className="text-xl font-semibold text-gray-800 border-b pb-2">Academics</h2>
           <div>
             <label className="block text-sm font-medium text-gray-700">Subjects (e.g., Maths (Credits: 4; Cpw: 3))</label>
-            <textarea value={subjects} onChange={(e) => setSubjects(e.target.value)} rows={3} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm"></textarea>
+            <textarea value={subjects} onChange={(e) => setSubjects(e.target.value)} rows={3} className="mt-1 block w-full rounded-md border-gray-300 bg-gray-100 text-gray-900 font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent sm:text-sm transition-colors" placeholder="e.g., Data Structures (Credits: 4; Cpw: 3)"></textarea>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700">Faculties (e.g., Dr. Smith (Exp: CS; Avail: Mon-Thu))</label>
-            <textarea value={faculties} onChange={(e) => setFaculties(e.target.value)} rows={3} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm"></textarea>
+            <textarea value={faculties} onChange={(e) => setFaculties(e.target.value)} rows={3} className="mt-1 block w-full rounded-md border-gray-300 bg-gray-100 text-gray-900 font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent sm:text-sm transition-colors" placeholder="e.g., Dr. Smith (Exp: CS; Avail: Mon-Thu)"></textarea>
           </div>
         </div>
       </div>
@@ -139,7 +161,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({ onGenerationComplete, use
         <h2 className="text-xl font-semibold text-gray-800 border-b pb-2">Constraints & Rules</h2>
         <div className="mt-4">
           <label className="block text-sm font-medium text-gray-700">Add any specific constraints. Separate with periods.</label>
-          <textarea value={constraints} onChange={(e) => setConstraints(e.target.value)} rows={4} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm"></textarea>
+          <textarea value={constraints} onChange={(e) => setConstraints(e.target.value)} rows={4} className="mt-1 block w-full rounded-md border-gray-300 bg-gray-100 text-gray-900 font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent sm:text-sm transition-colors" placeholder="e.g., Dr. Smith is unavailable on Friday."></textarea>
         </div>
       </div>
 

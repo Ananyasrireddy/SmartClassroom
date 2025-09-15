@@ -154,7 +154,7 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ result, userRole }) => {
           </div>
           <div>
             <label htmlFor="batch-filter" className="sr-only">Filter by Batch</label>
-            <select id="batch-filter" value={selectedBatch} onChange={e => setSelectedBatch(e.target.value)} className="rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500">
+            <select id="batch-filter" value={selectedBatch} onChange={e => setSelectedBatch(e.target.value)} className="rounded-md border-gray-300 bg-gray-100 text-gray-900 font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors">
               {batches.map(b => <option key={b} value={b}>{b}</option>)}
             </select>
           </div>
